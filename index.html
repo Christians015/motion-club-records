@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Motion Club Records</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #080808;
+      --off-black: #111111;
+      --card-bg: #161616;
+      --accent: #F5C518;
+      --accent2: #FF3B3B;
+      --white: #F0EDE6;
+      --muted: #888;
+      --border: rgba(245,197,24,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.4;
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 48px;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+      backdrop-filter: blur(4px);
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.12em; color: var(--accent); text-decoration: none; }
+    .nav-logo span { color: var(--white); }
+    nav ul { list-style: none; display: flex; gap: 36px; }
+    nav ul a { color: var(--muted); text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; transition: color 0.2s; }
+    nav ul a:hover { color: var(--accent); }
+
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 0 48px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 70% 40%, rgba(245,197,24,0.08) 0%, transparent 70%), radial-gradient(ellipse 40% 50% at 20% 80%, rgba(255,59,59,0.06) 0%, transparent 60%), var(--black);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(245,197,24,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(245,197,24,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+    }
+    .hero-eyebrow { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; position: relative; animation: fadeUp 0.8s ease both; }
+    .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(5rem, 14vw, 13rem); line-height: 0.9; letter-spacing: 0.02em; position: relative; animation: fadeUp 0.8s 0.1s ease both; }
+    .hero h1 .accent-word { color: var(--accent); }
+    .hero-sub { font-size: 1rem; color: var(--muted); max-width: 480px; line-height: 1.7; margin-top: 24px; position: relative; animation: fadeUp 0.8s 0.2s ease both; }
+    .hero-cta { margin-top: 40px; display: flex; gap: 16px; position: relative; animation: fadeUp 0.8s 0.3s ease both; }
+
+    .btn { display: inline-block; padding: 14px 32px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: var(--black); }
+    .btn-primary:hover { background: #ffd640; transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--white); border: 1px solid rgba(240,237,230,0.3); }
+    .btn-outline:hover { border-color: var(--white); transform: translateY(-2px); }
+
+    .hero-ticker { position: absolute; right: 48px; bottom: 80px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; animation: fadeUp 0.8s 0.4s ease both; }
+    .ticker-stat { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 1; color: var(--accent); }
+    .ticker-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+    .marquee-wrap { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0; background: rgba(245,197,24,0.03); }
+    .marquee-track { display: flex; width: max-content; animation: marquee 24s linear infinite; }
+    .marquee-track span { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; color: var(--muted); padding: 0 40px; white-space: nowrap; }
+    .marquee-track span.dot { color: var(--accent); padding: 0; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    section { padding: 100px 48px; }
+    .section-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 5vw, 4.5rem); letter-spacing: 0.03em; line-height: 1; margin-bottom: 48px; }
+
+    #catalog { background: var(--off-black); }
+    .tracks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px; }
+
+    .track-card {
+      background: var(--card-bg); padding: 28px; position: relative; overflow: hidden;
+      transition: background 0.25s; cursor: pointer; border: 1px solid transparent;
+      text-decoration: none; color: inherit; display: block;
+    }
+    .track-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s ease; }
+    .track-card:hover { background: #1c1c1c; border-color: var(--border); }
+    .track-card:hover::before { transform: scaleY(1); }
+
+    .track-number { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: rgba(245,197,24,0.12); line-height: 1; margin-bottom: 16px; transition: color 0.3s; }
+    .track-card:hover .track-number { color: rgba(245,197,24,0.3); }
+
+    .cover-placeholder { width: 100%; aspect-ratio: 1; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .cover-inner { text-align: center; z-index: 1; }
+    .cover-inner .emoji { font-size: 3rem; display: block; margin-bottom: 8px; }
+    .cover-inner .cover-label { font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem; letter-spacing: 0.18em; color: var(--accent); }
+
+    .play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+    .track-card:hover .play-overlay { opacity: 1; }
+    .play-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+    .play-btn svg { margin-left: 3px; }
+
+    .track-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .track-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+    .track-tool { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--black); background: var(--accent); padding: 3px 10px; }
+    .track-tool.udio { background: #9b5de5; color: white; }
+    .track-tool.suno { background: var(--accent2); color: white; }
+
+    .about-box { width: 100%; aspect-ratio: 4/5; background: linear-gradient(135deg, #1a1a1a 0%, #222 100%); border: 1px solid var(--border); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .about-box-inner { font-family: 'Bebas Neue', sans-serif; font-size: 8rem; color: rgba(245,197,24,0.06); line-height: 1; text-align: center; }
+    .about-box::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .about-accent-card { position: absolute; bottom: -24px; right: -24px; background: var(--accent); color: var(--black); padding: 20px 24px; font-family: 'Bebas Neue', sans-serif; }
+    .about-accent-card .big { font-size: 2.5rem; display: block; line-height: 1; }
+    .about-accent-card .sm { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; }
+    .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 20px; font-size: 1.05rem; }
+    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+    .stat-item { border-left: 2px solid var(--accent); padding-left: 16px; }
+    .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--accent); display: block; }
+    .stat-desc { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+    footer { border-top: 1px solid var(--border); padding: 48px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.1em; color: var(--accent); }
+    .footer-logo span { color: var(--muted); }
+    .footer-copy { font-size: 0.78rem; color: var(--muted); text-align: right; line-height: 1.8; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      nav ul { display: none; }
+      .hero { padding: 0 24px 60px; }
+      section { padding: 70px 24px; }
+      .hero-ticker { display: none; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-copy { text-align: center; }
+      .about-accent-card { bottom: -12px; right: -12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="nav-logo">MCR<span>.</span></a>
+    <ul>
+      <li><a href="#catalog">Catalog</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <p class="hero-eyebrow">Est. 2025 &nbsp;·&nbsp; AI-Powered Sound</p>
+    <h1><span class="accent-word">Motion</span><br>Club<br>Records</h1>
+    <p class="hero-sub">Where generative AI meets raw urban energy. We build tracks that move — from concept to catalog, no limits.</p>
+    <div class="hero-cta">
+      <a href="#catalog" class="btn btn-primary">Explore Catalog</a>
+      <a href="#about" class="btn btn-outline">Our Story</a>
+    </div>
+    <div class="hero-ticker">
+      <div style="text-align:right">
+        <div class="ticker-stat">10</div>
+        <div class="ticker-label">Original Tracks</div>
+      </div>
+      <div style="text-align:right; margin-top:16px;">
+        <div class="ticker-stat">2</div>
+        <div class="ticker-label">AI Platforms</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Motion Club Records</span><span class="dot">✦</span>
+      <span>Never Dare to Yield</span><span class="dot">✦</span>
+      <span>One More Rep</span><span class="dot">✦</span>
+      <span>Building Our Fate</span><span class="dot">✦</span>
+      <span>Chasing Every Dream</span><span class="dot">✦</span>
+      <span>Rhythm of the Night</span><span class="dot">✦</span>
+      <span>Catch Me on the Rise</span><span class="dot">✦</span>
+      <span>Electrify the Night</span><span class="dot">✦</span>
+      <span>Ready to Rise</span><span class="dot">✦</span>
+      <span>Never Looking Back</span><span class="dot">✦</span>
+      <span>One of a Kind</span><span class="dot">✦</span>
+      <span>Motion Club Records</span><span class="dot">✦</span>
+      <span>Never Dare to Yield</span><span class="dot">✦</span>
+      <span>One More Rep</span><span class="dot">✦</span>
+      <span>Building Our Fate</span><span class="dot">✦</span>
+      <span>Chasing Every Dream</span><span class="dot">✦</span>
+      <span>Rhythm of the Night</span><span class="dot">✦</span>
+      <span>Catch Me on the Rise</span><span class="dot">✦</span>
+      <span>Electrify the Night</span><span class="dot">✦</span>
+      <span>Ready to Rise</span><span class="dot">✦</span>
+      <span>Never Looking Back</span><span class="dot">✦</span>
+      <span>One of a Kind</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <section id="catalog">
+    <p class="section-label reveal">The Catalog</p>
+    <h2 class="section-title reveal">10 Original Tracks</h2>
+    <div class="tracks-grid">
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/efeY2DpimSmjchQBKbAKL7" target="_blank" rel="noopener">
+        <div class="track-number">01</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#1a0533,#4a0e8f,#7b2ff7);">
+          <div class="cover-inner"><span class="emoji">⚔️</span><span class="cover-label">Never Dare to Yield</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Never Dare to Yield</div>
+        <div class="track-meta">A relentless anthem built for those who refuse to quit. Driving energy and bold production deliver unstoppable forward momentum from the first beat.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://suno.com/s/i8sgTAkvHgTIq7FV" target="_blank" rel="noopener">
+        <div class="track-number">02</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#0d2137,#1a4a6e,#f5a623);">
+          <div class="cover-inner"><span class="emoji">💪</span><span class="cover-label">One More Rep</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">One More Rep</div>
+        <div class="track-meta">The grind-mode soundtrack. Hard-hitting drums and locked-in bass remind you that one more rep, one more try, is all it takes to break through your limits.</div>
+        <span class="track-tool suno">Suno AI</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/pQC7riP33dxr3VH6YjnpB9" target="_blank" rel="noopener">
+        <div class="track-number">03</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#0a1628,#1e3a5f,#c9a84c);">
+          <div class="cover-inner"><span class="emoji">🏗️</span><span class="cover-label">Building Our Fate</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Building Our Fate</div>
+        <div class="track-meta">A cinematic hip-hop cut about crafting your own destiny. Layered production rises like a skyline — brick by brick, bar by bar, toward something greater.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/x2ZZt57dMPRNy44xXSBRBN" target="_blank" rel="noopener">
+        <div class="track-number">04</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);">
+          <div class="cover-inner"><span class="emoji">🌠</span><span class="cover-label">Chasing Every Dream</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Chasing Every Dream</div>
+        <div class="track-meta">Atmospheric and determined — this track captures the late-night hustle of chasing something bigger than yourself. Wide open sound, wide open ambition.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/3ZwDESTAHtgywhAQjnAnzH" target="_blank" rel="noopener">
+        <div class="track-number">05</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#1a0a2e,#3d1a5c,#ff6b9d);">
+          <div class="cover-inner"><span class="emoji">🌙</span><span class="cover-label">Rhythm of the Night</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Rhythm of the Night</div>
+        <div class="track-meta">When the city comes alive. Smooth grooves ride beneath a hypnotic beat — the perfect soundtrack for after-dark movement and late-night energy.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/7SX5i3fqCthqwhRdhtcjKk" target="_blank" rel="noopener">
+        <div class="track-number">06</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#0a2e1a,#145c30,#39d353);">
+          <div class="cover-inner"><span class="emoji">📈</span><span class="cover-label">Catch Me on the Rise</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Catch Me on the Rise</div>
+        <div class="track-meta">Confident, upward-moving energy. A statement track — level up or get left behind. Punchy drums, bold hooks, and a vibe that only goes one direction: up.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/cfSmgM1RzkH4UxuwzqeupG" target="_blank" rel="noopener">
+        <div class="track-number">07</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#0d0d0d,#1a1a2e,#f5c518);">
+          <div class="cover-inner"><span class="emoji">⚡</span><span class="cover-label">Electrify the Night</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Electrify the Night</div>
+        <div class="track-meta">High-voltage energy from start to finish. Charged synths and thunderous 808s collide in a track engineered to ignite any room it plays in.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/v16KC1GDU1EZn2KXGZZ2Ka" target="_blank" rel="noopener">
+        <div class="track-number">08</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#2e0a0a,#7a1c1c,#f5a623);">
+          <div class="cover-inner"><span class="emoji">🙌</span><span class="cover-label">Ready to Rise</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Ready to Rise</div>
+        <div class="track-meta">The pre-game anthem. Swelling energy and motivational production build to a peak that makes you feel unstoppable. Play this before anything important.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/cmufHVXqVUoARQXSLqd6QZ" target="_blank" rel="noopener">
+        <div class="track-number">09</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#111,#2a2a2a,#ff3b3b);">
+          <div class="cover-inner"><span class="emoji">🚀</span><span class="cover-label">Never Looking Back</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">Never Looking Back</div>
+        <div class="track-meta">Forward only. This track embodies cutting ties with what held you down and sprinting toward what's next. Hard-hitting, no-regrets energy all the way through.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+      <a class="track-card reveal" href="https://www.udio.com/songs/cxP6xxt3p1ULR4MbfjauMp" target="_blank" rel="noopener">
+        <div class="track-number">10</div>
+        <div class="cover-placeholder" style="background:linear-gradient(135deg,#080808,#1c1c1c,#F5C518);">
+          <div class="cover-inner"><span class="emoji">👑</span><span class="cover-label">One of a Kind</span></div>
+          <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#080808"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+        </div>
+        <div class="track-title">One of a Kind</div>
+        <div class="track-meta">The label's closing statement. A genre-defining track that celebrates individuality and standing apart from the crowd. Motion Club Records — one of a kind.</div>
+        <span class="track-tool udio">Udio</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section id="about" style="padding:100px 48px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;">
+      <div style="position:relative;" class="reveal">
+        <div class="about-box"><div class="about-box-inner">MCR</div></div>
+        <div class="about-accent-card"><span class="big">2025</span><span class="sm">Founded</span></div>
+      </div>
+      <div>
+        <p class="section-label reveal">Our Story</p>
+        <h2 class="section-title reveal">Built on<br>AI &amp; Vision</h2>
+        <p class="reveal">Motion Club Records was founded on a simple idea: music creation should have no gatekeepers. Using cutting-edge generative AI tools, we craft tracks that rival traditional studio productions — without the barriers.</p>
+        <p class="reveal">Every song in our catalog was built using Suno AI and Udio — two of the most powerful text-to-music platforms available. We're proving that creativity is the only limit.</p>
+        <div class="about-stats reveal">
+          <div class="stat-item"><span class="stat-val">10</span><span class="stat-desc">Original Tracks</span></div>
+          <div class="stat-item"><span class="stat-val">2</span><span class="stat-desc">AI Platforms</span></div>
+          <div class="stat-item"><span class="stat-val">∞</span><span class="stat-desc">Creative Potential</span></div>
+          <div class="stat-item"><span class="stat-val">1</span><span class="stat-desc">Bold Vision</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--off-black);padding:80px 48px;text-align:center;">
+    <p class="section-label reveal" style="text-align:center;">Powered By</p>
+    <h2 class="section-title reveal" style="text-align:center;">AI Tools Used</h2>
+    <div class="reveal" style="display:flex;justify-content:center;flex-wrap:wrap;gap:24px;margin-top:8px;">
+      <div style="background:var(--card-bg);border:1px solid var(--border);padding:32px 48px;min-width:200px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--accent2);margin-bottom:8px;">Suno AI</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">suno.com</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">Track 02 · One More Rep</div>
+      </div>
+      <div style="background:var(--card-bg);border:1px solid var(--border);padding:32px 48px;min-width:200px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:#9b5de5;margin-bottom:8px;">Udio</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">udio.com</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">Tracks 01, 03 – 10</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding:100px 48px;text-align:center;">
+    <p class="section-label reveal" style="text-align:center;">Get In Touch</p>
+    <h2 class="section-title reveal" style="text-align:center;">Connect With<br>The Label</h2>
+    <p class="reveal" style="color:var(--muted);max-width:480px;margin:0 auto 40px;line-height:1.8;">Interested in collaborating or licensing tracks from the Motion Club Records catalog? Let's talk.</p>
+    <a href="mailto:contact@motionclubrecords.com" class="btn btn-primary reveal">contact@motionclubrecords.com</a>
+  </section>
+
+  <footer>
+    <div class="footer-logo">Motion Club <span>Records</span></div>
+    <div class="footer-copy">&copy; 2025 Motion Club Records<br>Music created with Suno AI &amp; Udio</div>
+  </footer>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
